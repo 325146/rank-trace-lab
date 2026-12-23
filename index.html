@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rank Trace · 双路检索</title>
+    <meta
+      name="description"
+      content="用多组中英文查询探索 BM25、字符片段与倒数排名融合。查看每次命中的来源与评估指标。"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="作品">
+        <a class="brand" href="https://github.com/325146"
+          ><img width="34" height="34" alt="" src="mark.svg" />Zhang</a
+        >
+        <span class="divider"></span>
+        <a href="./" aria-current="page">Rank Trace</a>
+        <a class="source" href="https://github.com/325146/rank-trace-lab">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Rank Trace<span>双路检索</span></h1>
+        <p>点开文档，看看两路排名怎样影响最终顺序。</p>
+      </div>
+      <div id="message" role="status">正在加载离线评估结果…</div>
+      <div id="app" hidden>
+        <div class="workspace">
+          <section class="board" aria-label="两路检索与融合排名">
+            <div class="querybar">
+              <select id="query" aria-label="样例查询"></select
+              ><button id="next">下一条 →</button>
+            </div>
+            <div id="shortcuts">
+              <button data-query="q12">排名提升</button><button data-query="q02">单路漏检</button
+              ><button data-query="q14">首位误判</button>
+            </div>
+            <div class="headers"><b>单字 / 词</b><b>RRF 融合</b><b>字符片段</b></div>
+            <div class="flow" id="flow">
+              <svg id="connections" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <div id="word"></div>
+              <div id="fusion"></div>
+              <div id="char"></div>
+            </div>
+            <div class="legend">两侧为 BM25 前 <span class="limit"></span> 名，连线表示同一文档。金色标记当前选择。</div>
+          </section>
+          <aside aria-live="polite">
+            <div class="row"><strong id="doc"></strong><span id="grade"></span></div>
+            <h2 id="title"></h2>
+            <p id="body"></p>
+            <div id="evidence"></div>
+            <div class="formula">
+              <div class="row">融合得分 <b id="place"></b></div>
+              <output id="score"></output>
+            </div>
+            <label for="all">检查其他文档</label
+            ><select id="all"></select>
+          </aside>
+        </div>
+        <div class="evaluation">
+          <div>
+            <h2>前 <span class="limit"></span> 名的检索质量</h2>
+            <p id="scope"></p>
+            <button id="toggle"></button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>检索方式</th>
+                <th>MRR</th>
+                <th>nDCG</th>
+                <th>Recall</th>
+              </tr>
+            </thead>
+            <tbody id="metrics"></tbody>
+          </table>
+        </div>
+        <details>
+          <summary>名次是怎样算出来的？</summary>
+          <p>
+            左侧保留英文标识符、按单个汉字匹配。右侧用相邻的两个汉字或三个英文字母来匹配。每路用
+            BM25 排名。同一文档每次上榜都获得 1 / (<span id="offset"></span> + 名次) 分，缺席为 0
+            分。中间一列按两路得分之和排序，同分时文档编号小的在前。计算使用全量名次，图里仅显示每列前 <span class="limit"></span> 条。
+          </p>
+          <p>
+            MRR 看第一条相关结果有多靠前，nDCG 给高相关且排名靠前的结果更高权重，Recall
+            看找回了多少相关结果。页面展示 Python
+            离线生成的样例，仅供理解排序机制。要输入自己的查询，请使用仓库里的命令行工具。
+          </p>
+        </details>
+      </div>
+      <footer>
+        <span>Python · BM25 + RRF</span
+        ><a href="./data/queries.json">查询标注 ↗</a
+        ><a href="./ranktrace/search.py"
+          >检索源码 ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
